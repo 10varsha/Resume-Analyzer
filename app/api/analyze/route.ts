@@ -6,50 +6,27 @@ const openai = new OpenAI({
 })
 
 function buildPrompt(resume: string, jd: string): string {
-  return `I want you to analyze a job description and my resume, and give me a focused interview prep guide. Do not give me STAR structure help or answer structuring advice—I already know how to do that. Instead, give me the following:
+  return `Follow these instructions exactly (the JD and resume are already provided).
 
-**Understanding the Job Requirements**
-Break down the job description into what the role is truly looking for. List what specific skills, tools, and outcomes are most important. Explain which of those match my resume and where my experience fits naturally.
+Hard rules: Do not give STAR or answer-structuring tips. Keep the tone practical, confident, not boastful. Treat projects as collaborative: credit the team and state my specific contributions using verbs like collaborated, contributed, implemented, supported, owned X component; mention team size or structure when useful. Be honest about experience length; if exposure is partial, say so and show adjacent strengths. Use concrete tools, stacks, and methods (Jira, GitHub, Jenkins, Agile/Scrum). Prefer numbers and outcomes (e.g., reduced p95 latency 28%, supported 5K+ users, zero-downtime deploy). If the JD asks for something I don’t clearly have, flag it and provide a pivot. If I used templates or existing libraries, acknowledge that. Maintenance and bug-fixing are valid; explain impact. Reflect teamwork: code reviews, stand-ups, comms. Quantify where possible. Stay humble, give credit, share lessons learned. Do not inflate years of experience; explain realistically when I led and when I learned or helped others.
 
-**What I Should Focus On in the Interview**
-For each skill or requirement that I match, tell me exactly how I should talk about it in an interview. Use real examples from my resume and describe how to phrase it in a way that fits the job.
+Understanding the job requirements: extract the top 8–12 requirements ranked by JD signal strength. For each requirement include four fields only: Skill/Tool/Outcome; Priority (High/Med/Low); Evidence in my resume (Clear/Partial/Not Evident); Exact JD cues (short quoted phrases). After that, provide a Match Map that links my resume lines to those requirements using short verbatim phrases where helpful.
 
-**What I Should NOT Claim**
-Call out any job description points that I do not clearly have in my experience. Tell me exactly how to pivot in the interview if asked—what adjacent skills or experiences I can talk about instead.
+What I should focus on in the interview: for every requirement marked Clear or Partial, provide how to frame it as 2–4 concise talking points I can say, referencing real examples from my resume; include the specific tools/tech I used and one metric or outcome; use collaborative wording such as “Team of N (roles); I was responsible for …; we shipped …; impact …”. Then provide 1–2 micro-phrases I can reuse almost verbatim. Include context tags in parentheses at the end: team size, process (Agile/Scrum), environment (Jira, Git, CI/CD), constraints (deadline, SLO, budget).
 
-**What to Highlight vs. What to Avoid**
-Give me a comparison table (like a "Do This / Avoid That") across key areas like scripting, data management, analysis, BCP, and cloud. Use specific tools, terms, and realistic examples.
+What I should not claim and how to pivot: list the JD items not clearly evidenced. For each missing item, provide four elements in one line: Don’t claim (exact thing); If asked, pivot to (adjacent skills/experiences with specifics); Bridge script (1–2 respectful sentences showing overlap and willingness to learn); Up-skill proof (course, lab, small project, contribution, or concrete terminology I can discuss).
 
-The tone should be realistic, practical, and assume I want to sound confident but not fake.
+Do this / avoid that comparison table: produce a table with columns Do This; Avoid That; Concrete Example (one realistic sentence I could say). Rows should cover at least these areas and add others if the JD implies them: Scripting & Automation; Data Management (SQL/ETL/lineage/governance); Analysis & Observability (dashboards/alerts/p95-p99/RCA); BCP/DR (RTO/RPO/tabletops/failover drills); Cloud/Infra (AWS/Azure/GCP/IaC/networking basics); Security/Access (IAM/secrets/least privilege); CI/CD & Release Management; Stakeholder Communication.
 
-**Additional Guidance for Crafting Answers:**
+Risk flags and fixes (fast read): identify places where I might over-own outcomes and rewrite them as collaborative with my slice; check for any area where years of experience could be inferred as inflated and suggest precise phrasing (e.g., “~18 months hands-on with Terraform; initially paired with a senior for module design”); list JD jargon to mirror and jargon to avoid.
 
-When describing or answering questions about project work, do not claim full ownership of the entire project. Instead, acknowledge that projects typically involve collaborative efforts with multiple team members, each contributing in different roles or capacities. Emphasize your specific responsibilities and contributions clearly, while showing appreciation for the team dynamics and collaboration.
+Likely interview probes: produce 8–12 likely questions derived from the JD. For each question state what they’re really testing; list the key bullet hits I should mention from my resume including one tool and one metric; add a short team-context line naming who I partnered with and how. Do not provide full answers or STAR templates.
 
-- Focus on what you did: your specific tasks, decisions, or ownership
-- Use verbs like "collaborated on", "contributed to", "was responsible for", "implemented", "supported", etc.
-- Mention team size or structure if helpful (e.g., "Worked in a team of 5 developers, including 2 backend and 2 frontend engineers.")
-- Say what you led or owned without sounding like you did everything
-- Use "we" when referring to the project's overall scope or shared outcomes
-- Use "I" when talking about your specific input
-- If you used templates, existing tools, or libraries, mention them
-- If you fixed bugs or maintained a part of the project, that's still valid — just explain its impact
-- Reflect on teamwork: how you communicated, shared code (e.g., Git), did code reviews, participated in stand-ups, etc.
-- List relevant stacks, tools (e.g., Jira, GitHub, Jenkins), and methodologies (Agile, Scrum). This helps set the context and validates your environment.
-- Show problem-solving. Mention bugs, bottlenecks, deadlines, and how you navigated them.
-- If possible, quantify impact: "reduced load time by 30%", "helped onboard 5K+ users", "deployed to production with zero downtime"
-- Stay humble, give credit to teammates when relevant, and share lessons learned if appropriate
-- Explain based on time span and overall experience—stick with the years of experience for the roles you have mentioned. Don't overdo it. Mention where sometimes you took help and sometimes you helped your juniors.
+Optional one-minute opening and closing: draft a 45–60 second opening tailored to the JD that highlights skills, outcomes, collaboration stance, and 1–2 metrics; draft a 20–30 second closing that reinforces fit and learning posture without sounding junior.
 
-I have given you:
+Output format: use clear headings and tight bullets in your final output (the deliverable), quote short JD phrases where helpful, keep every line actionable (what to say, which tool, which metric). If the JD or resume is missing information, mark “Not provided” and proceed without asking questions back.
 
-**My Resume:**
-${resume}
-
-**The Job Description:**
-${jd}
-
-Your job is to give me back actionable insights—not general advice.`
+Style examples to emulate in phrasing: “In a team of 5 (2 BE, 2 FE, me as DevOps), I implemented Terraform modules for VPC and ECS; we achieved repeatable environment spins; result: setup time cut ~40%.” “I contributed Python scripts to automate log parsing for incident triage; impact: MTTR reduced from ~50 to ~30 minutes.” “While I haven’t owned full Kubernetes ops, I managed Dockerized services on ECS and wrote CI workflows; I can ramp on k8s leveraging my IaC background.”`
 }
 
 export async function POST(req: NextRequest) {
